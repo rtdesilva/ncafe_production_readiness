@@ -1,0 +1,1272 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>N-Cafe Production Readiness | Web Application</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Space+Grotesk:wght@700;800&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary: #0a0e27;
+            --secondary: #1a1f3a;
+            --accent: #ff6b00;
+            --accent-warm: #ff8534;
+            --accent-cafe: #ffa366;
+            --text: #e8eaed;
+            --text-dim: #a0a4b8;
+            --card-bg: rgba(26, 31, 58, 0.6);
+            --border: rgba(255, 107, 0, 0.2);
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: var(--primary);
+            color: var(--text);
+            overflow-x: hidden;
+            line-height: 1.6;
+        }
+
+        /* Animated background with cafe theme */
+        .background-animation {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            background: 
+                radial-gradient(circle at 20% 50%, rgba(255, 107, 0, 0.15) 0%, transparent 50%),
+                radial-gradient(circle at 80% 80%, rgba(255, 133, 52, 0.1) 0%, transparent 50%);
+        }
+
+        .background-animation::before {
+            content: '';
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            background-image: 
+                linear-gradient(90deg, rgba(255, 107, 0, 0.05) 1px, transparent 1px),
+                linear-gradient(rgba(255, 107, 0, 0.05) 1px, transparent 1px);
+            background-size: 50px 50px;
+            animation: gridMove 20s linear infinite;
+        }
+
+        @keyframes gridMove {
+            0% { transform: translate(0, 0); }
+            100% { transform: translate(50px, 50px); }
+        }
+
+        /* Navigation */
+        nav {
+            position: fixed;
+            top: 0;
+            width: 100%;
+            background: rgba(10, 14, 39, 0.95);
+            backdrop-filter: blur(10px);
+            border-bottom: 1px solid var(--border);
+            z-index: 1000;
+            padding: 1rem 2rem;
+        }
+
+        nav .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        nav h1 {
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 1.5rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, var(--accent), var(--accent-warm));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 2rem;
+            list-style: none;
+        }
+
+        .nav-links a {
+            color: var(--text-dim);
+            text-decoration: none;
+            font-size: 0.9rem;
+            transition: color 0.3s;
+            position: relative;
+        }
+
+        .nav-links a:hover {
+            color: var(--accent);
+        }
+
+        .nav-links a::after {
+            content: '';
+            position: absolute;
+            bottom: -5px;
+            left: 0;
+            width: 0;
+            height: 2px;
+            background: var(--accent);
+            transition: width 0.3s;
+        }
+
+        .nav-links a:hover::after {
+            width: 100%;
+        }
+
+        /* Hero Section */
+        .hero {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            padding: 8rem 2rem 4rem;
+            position: relative;
+        }
+
+        .hero-content {
+            max-width: 900px;
+            animation: fadeInUp 1s ease-out;
+        }
+
+        .hero h1 {
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 5rem;
+            font-weight: 800;
+            line-height: 1.1;
+            margin-bottom: 1.5rem;
+            background: linear-gradient(135deg, var(--accent) 0%, var(--accent-warm) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .hero .subtitle {
+            font-size: 1.5rem;
+            color: var(--text-dim);
+            margin-bottom: 1rem;
+            font-weight: 300;
+        }
+
+        .hero .app-context {
+            font-size: 1.1rem;
+            color: var(--accent);
+            margin-bottom: 3rem;
+            font-weight: 500;
+        }
+
+        .scroll-indicator {
+            position: absolute;
+            bottom: 3rem;
+            left: 50%;
+            transform: translateX(-50%);
+            animation: bounce 2s infinite;
+        }
+
+        .scroll-indicator svg {
+            width: 30px;
+            height: 30px;
+            stroke: var(--accent);
+        }
+
+        @keyframes bounce {
+            0%, 100% { transform: translateX(-50%) translateY(0); }
+            50% { transform: translateX(-50%) translateY(10px); }
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* Sections */
+        section {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 6rem 2rem;
+        }
+
+        .section-header {
+            text-align: center;
+            margin-bottom: 4rem;
+        }
+
+        .section-header h2 {
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 3rem;
+            font-weight: 700;
+            margin-bottom: 1rem;
+            color: var(--accent);
+        }
+
+        .section-header p {
+            font-size: 1.2rem;
+            color: var(--text-dim);
+            max-width: 700px;
+            margin: 0 auto;
+        }
+
+        /* Cards Grid */
+        .cards-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(380px, 1fr));
+            gap: 2rem;
+            margin-bottom: 3rem;
+        }
+
+        .card {
+            background: var(--card-bg);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 2.5rem;
+            backdrop-filter: blur(10px);
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 4px;
+            background: linear-gradient(90deg, var(--accent), var(--accent-warm));
+            transform: scaleX(0);
+            transform-origin: left;
+            transition: transform 0.4s;
+        }
+
+        .card:hover::before {
+            transform: scaleX(1);
+        }
+
+        .card:hover {
+            transform: translateY(-8px);
+            border-color: var(--accent);
+            box-shadow: 0 20px 60px rgba(255, 107, 0, 0.3);
+        }
+
+        .card-number {
+            display: inline-block;
+            width: 50px;
+            height: 50px;
+            background: linear-gradient(135deg, var(--accent), var(--accent-warm));
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            font-size: 1.3rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .card h3 {
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 1.8rem;
+            font-weight: 700;
+            margin-bottom: 1rem;
+            color: var(--text);
+        }
+
+        .card-section {
+            margin-bottom: 1.5rem;
+        }
+
+        .card-section h4 {
+            color: var(--accent);
+            font-size: 0.9rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 0.5rem;
+        }
+
+        .card-section p, .card-section ul {
+            color: var(--text-dim);
+            font-size: 0.95rem;
+            line-height: 1.7;
+        }
+
+        .card-section ul {
+            list-style: none;
+            padding-left: 0;
+        }
+
+        .card-section li {
+            padding-left: 1.5rem;
+            position: relative;
+            margin-bottom: 0.5rem;
+        }
+
+        .card-section li::before {
+            content: '→';
+            position: absolute;
+            left: 0;
+            color: var(--accent);
+        }
+
+        .ncafe-example {
+            background: rgba(255, 107, 0, 0.1);
+            border-left: 3px solid var(--accent);
+            padding: 1rem;
+            margin: 1rem 0;
+            border-radius: 4px;
+            font-size: 0.9rem;
+            color: var(--text);
+        }
+
+        .ncafe-example strong {
+            color: var(--accent);
+        }
+
+        .tag {
+            display: inline-block;
+            background: rgba(255, 107, 0, 0.1);
+            border: 1px solid var(--accent);
+            color: var(--accent);
+            padding: 0.3rem 0.8rem;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            margin: 0.25rem;
+            font-weight: 500;
+        }
+
+        .tags-container {
+            margin-top: 1rem;
+        }
+
+        .risk-badge {
+            background: rgba(255, 68, 68, 0.1);
+            border: 1px solid #ff4444;
+            color: #ff6666;
+            padding: 0.5rem 1rem;
+            border-radius: 8px;
+            font-size: 0.9rem;
+            font-weight: 500;
+            margin-top: 1rem;
+            display: inline-block;
+        }
+
+        /* Checklist Section */
+        .checklist-section {
+            background: var(--card-bg);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 3rem;
+            backdrop-filter: blur(10px);
+            max-width: 900px;
+            margin: 0 auto;
+        }
+
+        .checklist-section h3 {
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 2.5rem;
+            font-weight: 700;
+            margin-bottom: 2rem;
+            text-align: center;
+            color: var(--accent);
+        }
+
+        .checklist-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 2rem;
+        }
+
+        .checklist-table th {
+            background: rgba(255, 107, 0, 0.2);
+            color: var(--accent);
+            padding: 1rem;
+            text-align: left;
+            font-weight: 700;
+            text-transform: uppercase;
+            font-size: 0.9rem;
+            letter-spacing: 1px;
+        }
+
+        .checklist-table td {
+            padding: 1rem;
+            border-bottom: 1px solid var(--border);
+            color: var(--text-dim);
+        }
+
+        .checklist-table tr:hover {
+            background: rgba(255, 107, 0, 0.05);
+        }
+
+        .status-checkbox {
+            width: 20px;
+            height: 20px;
+            accent-color: var(--accent);
+            cursor: pointer;
+        }
+
+        /* Footer */
+        footer {
+            text-align: center;
+            padding: 3rem 2rem;
+            background: var(--secondary);
+            border-top: 1px solid var(--border);
+        }
+
+        footer p {
+            color: var(--text-dim);
+            font-size: 0.9rem;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .hero h1 {
+                font-size: 3rem;
+            }
+
+            .hero .subtitle {
+                font-size: 1.2rem;
+            }
+
+            .section-header h2 {
+                font-size: 2rem;
+            }
+
+            .cards-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .nav-links {
+                display: none;
+            }
+
+            .checklist-table {
+                font-size: 0.85rem;
+            }
+
+            .checklist-table th,
+            .checklist-table td {
+                padding: 0.7rem;
+            }
+        }
+
+        /* Smooth scroll */
+        html {
+            scroll-behavior: smooth;
+        }
+    </style>
+</head>
+<body>
+    <div class="background-animation"></div>
+
+    <nav>
+        <div class="container">
+            <h1>N-Cafe Production Readiness</h1>
+            <ul class="nav-links">
+                <li><a href="#requirements">Requirements</a></li>
+                <li><a href="#checklist">Checklist</a></li>
+            </ul>
+        </div>
+    </nav>
+
+    <section class="hero">
+        <div class="hero-content">
+            <h1>N-Cafe Web Application</h1>
+            <p class="subtitle">Production Readiness Report</p>
+            <p class="app-context">Non-Functional Requirements Analysis for Food Ordering Platform</p>
+        </div>
+        <div class="scroll-indicator">
+            <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M12 5v14M19 12l-7 7-7-7"/>
+            </svg>
+        </div>
+    </section>
+
+    <section id="requirements">
+        <div class="section-header">
+            <h2>Non-Functional Requirements</h2>
+            <p>Critical considerations for deploying N-Cafe's food ordering platform to production</p>
+        </div>
+
+        <div class="cards-grid">
+            <!-- Card 1: Performance -->
+            <div class="card">
+                <div class="card-number">01</div>
+                <h3>Performance</h3>
+                
+                <div class="card-section">
+                    <h4>Definition</h4>
+                    <p>Performance defines how responsive N-Cafe is under a given workload. For a food-ordering platform, speed is the difference between a completed order and a frustrated customer.</p>
+                </div>
+
+                <div class="ncafe-example">
+                    <strong>N-Cafe Context:</strong> Slow speeds on admin.html or staff.html panels could delay order processing during peak lunch hours, directly impacting revenue and customer satisfaction.
+                </div>
+
+                <div class="card-section">
+                    <h4>Why It Matters</h4>
+                    <p>Users typically abandon sites that take longer than 3 seconds to load. Studies show 53% of mobile users abandon slow sites, resulting in lost orders and revenue.</p>
+                </div>
+
+                <div class="card-section">
+                    <h4>Testing Methods</h4>
+                    <ul>
+                        <li>Measure Time to First Byte (TTFB) and Largest Contentful Paint (LCP)</li>
+                        <li>Test under various network conditions (3G/4G/WiFi)</li>
+                        <li>Send thousands of concurrent requests to measure API round-trip time</li>
+                        <li>Analyze database query execution plans for Full Table Scans</li>
+                        <li>Verify Cache Hit vs Cache Miss ratios and HTTP Cache-Control headers</li>
+                        <li>Simulate gradual user increase until system breaking point</li>
+                    </ul>
+                </div>
+
+                <div class="tags-container">
+                    <span class="tag">Google PageSpeed Insights</span>
+                    <span class="tag">Lighthouse</span>
+                    <span class="tag">Apache JMeter</span>
+                    <span class="tag">Redis</span>
+                    <span class="tag">Cloudflare CDN</span>
+                </div>
+
+                <div class="risk-badge">⚠ Risk: High bounce rates, delayed order processing, revenue loss, poor SEO</div>
+            </div>
+
+            <!-- Card 2: Scalability -->
+            <div class="card">
+                <div class="card-number">02</div>
+                <h3>Scalability</h3>
+                
+                <div class="card-section">
+                    <h4>Definition</h4>
+                    <p>Scalability measures the system's ability to increase or decrease performance and cost in response to application demands. For N-Cafe, this ensures smooth transitions from slow mornings to lunch-hour rushes.</p>
+                </div>
+
+                <div class="ncafe-example">
+                    <strong>N-Cafe Context:</strong> Expanding from one location to ten locations requires infrastructure that can grow without total rewrites. Auto-scaling prevents paying for idle servers at 3 AM while ensuring capacity for 12 PM lunch peaks.
+                </div>
+
+                <div class="card-section">
+                    <h4>Why It Matters</h4>
+                    <p>Vertical scaling (more powerful servers) has physical limits. Horizontal scaling (more servers) allows indefinite growth as long as load balancers can distribute traffic effectively.</p>
+                </div>
+
+                <div class="card-section">
+                    <h4>Testing Methods</h4>
+                    <ul>
+                        <li>Simulate load exceeding single server capacity</li>
+                        <li>Verify horizontal scaling integration vs vertical reboot requirements</li>
+                        <li>Apply synthetic high-traffic load and monitor auto-scaling triggers (70% CPU threshold)</li>
+                        <li>Perform "Flash Crowd" tests: 0 to 5,000 users in seconds</li>
+                        <li>Run simultaneous database record update scripts to check for race conditions</li>
+                    </ul>
+                </div>
+
+                <div class="tags-container">
+                    <span class="tag">AWS Auto Scaling</span>
+                    <span class="tag">Kubernetes</span>
+                    <span class="tag">k6</span>
+                    <span class="tag">BlazeMeter</span>
+                </div>
+
+                <div class="risk-badge">⚠ Risk: System crashes during viral promotions, 504 Gateway Timeouts, database lockups</div>
+            </div>
+
+            <!-- Card 3: Security -->
+            <div class="card">
+                <div class="card-number">03</div>
+                <h3>Security</h3>
+                
+                <div class="card-section">
+                    <h4>Definition</h4>
+                    <p>Security encompasses protocols and defenses protecting N-Cafe from malicious attacks and unauthorized data access, ensuring customer payment information and administrative controls remain private.</p>
+                </div>
+
+                <div class="ncafe-example">
+                    <strong>N-Cafe Context:</strong> HTTPS encryption prevents Man-in-the-Middle attacks stealing login credentials or order details. XSS flaws could allow attackers to hijack staff member sessions in staff.html.
+                </div>
+
+                <div class="card-section">
+                    <h4>Why It Matters</h4>
+                    <p>Average data breach cost is $4.45 million. Security breaches result in data theft, legal liability, reputation damage, and customer trust erosion.</p>
+                </div>
+
+                <div class="card-section">
+                    <h4>Testing Methods</h4>
+                    <ul>
+                        <li>Verify all URLs redirect to HTTPS with valid SSL certificates</li>
+                        <li>Perform vulnerability scans for OWASP Top 10 risks</li>
+                        <li>Input malicious strings into search bars and login fields (fuzzing)</li>
+                        <li>Attempt admin.html/staff.html access without proper authentication</li>
+                        <li>Review backend code for Argon2 or BCrypt with unique salts</li>
+                        <li>Upload non-image files to image-only fields</li>
+                        <li>Run dependency scanners for known vulnerabilities</li>
+                    </ul>
+                </div>
+
+                <div class="tags-container">
+                    <span class="tag">OWASP ZAP</span>
+                    <span class="tag">Burp Suite</span>
+                    <span class="tag">Snyk</span>
+                    <span class="tag">SQLMap</span>
+                    <span class="tag">Let's Encrypt</span>
+                </div>
+
+                <div class="risk-badge">⚠ Risk: Database breaches, session hijacking, unauthorized orders, legal penalties</div>
+            </div>
+
+            <!-- Card 4: Reliability & Availability -->
+            <div class="card">
+                <div class="card-number">04</div>
+                <h3>Reliability & Availability</h3>
+                
+                <div class="card-section">
+                    <h4>Definition</h4>
+                    <p>Reliability is the system's ability to function correctly under stated conditions. Availability measures uptime percentage. 99.9% uptime = 8.76 hours downtime/year, while even 0.1% downtime equals nearly 9 hours of lost business annually.</p>
+                </div>
+
+                <div class="ncafe-example">
+                    <strong>N-Cafe Context:</strong> If primary database fails, redundancy ensures standby database takes over immediately so orders aren't lost. Load balancing prevents lunch-hour bottlenecks while keeping UI responsive.
+                </div>
+
+                <div class="card-section">
+                    <h4>Why It Matters</h4>
+                    <p>Downtime directly impacts revenue and customer trust. E-commerce sites lose an average of $5,600 per minute during outages.</p>
+                </div>
+
+                <div class="card-section">
+                    <h4>Testing Methods</h4>
+                    <ul>
+                        <li>Monitor application over pre-production "soak test" period</li>
+                        <li>Practice Chaos Engineering: intentionally shut down servers/databases</li>
+                        <li>Send high traffic volumes and verify even request distribution</li>
+                        <li>Simulate critical service failures and measure Time to Recover (TTR)</li>
+                        <li>Create /health endpoint returning 200 OK only if database/services functional</li>
+                    </ul>
+                </div>
+
+                <div class="tags-container">
+                    <span class="tag">NGINX</span>
+                    <span class="tag">HAProxy</span>
+                    <span class="tag">AWS ELB</span>
+                    <span class="tag">Gremlin</span>
+                    <span class="tag">UptimeRobot</span>
+                </div>
+
+                <div class="risk-badge">⚠ Risk: Lost revenue during outages, single point of failure, SLA violations</div>
+            </div>
+
+            <!-- Card 5: Backup & Disaster Recovery -->
+            <div class="card">
+                <div class="card-number">05</div>
+                <h3>Backup & Disaster Recovery</h3>
+                
+                <div class="card-section">
+                    <h4>Definition</h4>
+                    <p>Backup and DR involve policies ensuring data isn't lost and N-Cafe service can be restored quickly following technical or natural disasters. RPO (Recovery Point Objective) and RTO (Recovery Time Objective) define acceptable data loss and downtime.</p>
+                </div>
+
+                <div class="ncafe-example">
+                    <strong>N-Cafe Context:</strong> Losing a day's worth of transaction records or menu changes could be financially devastating. Hourly backups ensure minimal data loss. RPO < 1 hour and RTO < 4 hours minimize business disruption.
+                </div>
+
+                <div class="card-section">
+                    <h4>Why It Matters</h4>
+                    <p>Without proper backups, hardware failures, cyberattacks, or human errors result in permanent data loss and business continuity disruption.</p>
+                </div>
+
+                <div class="card-section">
+                    <h4>Testing Methods</h4>
+                    <ul>
+                        <li>Execute scheduled backup scripts and verify repository presence</li>
+                        <li>Retrieve data packets from secondary/remote storage locations</li>
+                        <li>Simulate disasters and time recovery to meet RPO/RTO targets</li>
+                        <li>Perform Mock Recovery: restore database to staging using only latest backups</li>
+                        <li>Compare restored data with production to verify integrity</li>
+                    </ul>
+                </div>
+
+                <div class="tags-container">
+                    <span class="tag">AWS S3</span>
+                    <span class="tag">PostgreSQL WAL</span>
+                    <span class="tag">mysqldump</span>
+                    <span class="tag">Backblaze</span>
+                </div>
+
+                <div class="risk-badge">⚠ Risk: Permanent order/menu data loss, corrupted backups discovered in crisis</div>
+            </div>
+
+            <!-- Card 6: Usability & Accessibility -->
+            <div class="card">
+                <div class="card-number">06</div>
+                <h3>Usability & Accessibility</h3>
+                
+                <div class="card-section">
+                    <h4>Definition</h4>
+                    <p>Usability ensures N-Cafe platform is intuitive, while accessibility ensures usability by everyone, including people with disabilities. WCAG guidelines provide compliance standards.</p>
+                </div>
+
+                <div class="ncafe-example">
+                    <strong>N-Cafe Context:</strong> Most customers order from mobile phones. Hard-to-navigate menus on small screens drive customers away. Safari (iOS) and Chrome (Android/Windows) must work flawlessly.
+                </div>
+
+                <div class="card-section">
+                    <h4>Why It Matters</h4>
+                    <p>Poor usability drives users away. Accessibility issues exclude 15% of global population and can lead to legal action in many jurisdictions.</p>
+                </div>
+
+                <div class="card-section">
+                    <h4>Testing Methods</h4>
+                    <ul>
+                        <li>Test on various mobile device emulators and physical hardware</li>
+                        <li>Run cross-browser testing suites for CSS/JavaScript failures</li>
+                        <li>Scan for high-contrast ratios, ARIA labels, keyboard navigability</li>
+                        <li>Intentionally trigger errors and review user-facing messages</li>
+                        <li>Test with screen readers like NVDA</li>
+                    </ul>
+                </div>
+
+                <div class="tags-container">
+                    <span class="tag">Chrome DevTools</span>
+                    <span class="tag">BrowserStack</span>
+                    <span class="tag">WAVE</span>
+                    <span class="tag">axe DevTools</span>
+                </div>
+
+                <div class="risk-badge">⚠ Risk: Lost mobile sales, browser-specific broken functionality, legal liability</div>
+            </div>
+
+            <!-- Card 7: Maintainability -->
+            <div class="card">
+                <div class="card-number">07</div>
+                <h3>Maintainability</h3>
+                
+                <div class="card-section">
+                    <h4>Definition</h4>
+                    <p>Maintainability refers to how easily N-Cafe can be updated, repaired, or improved. Clean code and documentation ensure new features like seasonal menus can be added without breaking existing code.</p>
+                </div>
+
+                <div class="ncafe-example">
+                    <strong>N-Cafe Context:</strong> If original developer leaves, new team members must quickly understand the codebase. Automated testing prevents regressions where fixing ordering bugs accidentally breaks checkout.
+                </div>
+
+                <div class="card-section">
+                    <h4>Why It Matters</h4>
+                    <p>Poor maintainability leads to technical debt, slower feature delivery, increased bug rates, and higher development costs over time.</p>
+                </div>
+
+                <div class="card-section">
+                    <h4>Testing Methods</h4>
+                    <ul>
+                        <li>Conduct peer code reviews and check for README.md/API docs</li>
+                        <li>Run unit, integration, and end-to-end (E2E) test suites</li>
+                        <li>Trigger code pushes and verify automated pipeline builds/deploys correctly</li>
+                        <li>Review log outputs for useful data without exposing sensitive info</li>
+                        <li>Measure code coverage (target: >80%)</li>
+                    </ul>
+                </div>
+
+                <div class="tags-container">
+                    <span class="tag">SonarQube</span>
+                    <span class="tag">Jest</span>
+                    <span class="tag">Cypress</span>
+                    <span class="tag">GitHub Actions</span>
+                    <span class="tag">ESLint</span>
+                </div>
+
+                <div class="risk-badge">⚠ Risk: "Spaghetti code," manual deployment errors, site-wide downtime</div>
+            </div>
+
+            <!-- Card 8: Observability & Monitoring -->
+            <div class="card">
+                <div class="card-number">08</div>
+                <h3>Observability & Monitoring</h3>
+                
+                <div class="card-section">
+                    <h4>Definition</h4>
+                    <p>Observability allows teams to understand N-Cafe's internal state by analyzing external outputs (logs, metrics, traces). Monitoring tracks these signals to detect and respond to issues.</p>
+                </div>
+
+                <div class="ncafe-example">
+                    <strong>N-Cafe Context:</strong> Logs provide "black box" recordings before crashes. Error tracking alerts teams when users encounter bugs, often before they report them. Helps quickly diagnose why specific orders failed in staff.html.
+                </div>
+
+                <div class="card-section">
+                    <h4>Why It Matters</h4>
+                    <p>Without proper observability, teams are blind to production issues, leading to slow incident response, prolonged outages, and poor user experiences.</p>
+                </div>
+
+                <div class="card-section">
+                    <h4>Testing Methods</h4>
+                    <ul>
+                        <li>Check logs generate for every major action (login, order placement)</li>
+                        <li>Intentionally trigger code errors and verify notification systems</li>
+                        <li>Review real-time dashboards while app is under load</li>
+                        <li>Set alerts for "High Latency" and simulate slow responses</li>
+                        <li>Verify 2 AM system failures trigger on-call engineer notifications</li>
+                    </ul>
+                </div>
+
+                <div class="tags-container">
+                    <span class="tag">ELK Stack</span>
+                    <span class="tag">Sentry</span>
+                    <span class="tag">New Relic</span>
+                    <span class="tag">Datadog</span>
+                    <span class="tag">PagerDuty</span>
+                </div>
+
+                <div class="risk-badge">⚠ Risk: Silent failures, undetected bugs for weeks, long Mean Time to Repair</div>
+            </div>
+
+            <!-- Card 9: Data Integrity -->
+            <div class="card">
+                <div class="card-number">09</div>
+                <h3>Data Integrity</h3>
+                
+                <div class="card-section">
+                    <h4>Definition</h4>
+                    <p>Data integrity ensures information stored in N-Cafe remains accurate, consistent, and reliable throughout its lifecycle. ACID properties ensure database operations succeed or fail together.</p>
+                </div>
+
+                <div class="ncafe-example">
+                    <strong>N-Cafe Context:</strong> If payment processes but order fails to save, customers lose money without getting food. Two customers cannot "buy" the last cupcake simultaneously. Every order must link to valid menu ID and timestamp.
+                </div>
+
+                <div class="card-section">
+                    <h4>Why It Matters</h4>
+                    <p>Corrupted or inconsistent data leads to incorrect business decisions, financial losses, compliance violations, and loss of customer trust.</p>
+                </div>
+
+                <div class="card-section">
+                    <h4>Testing Methods</h4>
+                    <ul>
+                        <li>Simulate network failures mid-checkout to ensure no partial data saves</li>
+                        <li>Fire simultaneous update requests to single menu item stock counts</li>
+                        <li>Attempt inserting garbage data or duplicate IDs directly into database</li>
+                        <li>Rapidly click submission buttons and send malformed strings into forms</li>
+                        <li>Verify idempotency: multiple identical API calls have same effect as one</li>
+                    </ul>
+                </div>
+
+                <div class="tags-container">
+                    <span class="tag">ACID Transactions</span>
+                    <span class="tag">Database Constraints</span>
+                    <span class="tag">JMeter</span>
+                    <span class="tag">Postman</span>
+                </div>
+
+                <div class="risk-badge">⚠ Risk: Double-billing, incorrect inventory, financial discrepancies, data corruption</div>
+            </div>
+
+            <!-- Card 10: Compliance & Legal -->
+            <div class="card">
+                <div class="card-number">10</div>
+                <h3>Compliance & Legal</h3>
+                
+                <div class="card-section">
+                    <h4>Definition</h4>
+                    <p>Compliance ensures N-Cafe meets legal and regulatory requirements like GDPR, CCPA, and industry-specific standards for data protection and privacy.</p>
+                </div>
+
+                <div class="ncafe-example">
+                    <strong>N-Cafe Context:</strong> Customer names and emails are personal data. Mishandling leads to massive fines. Cookie consent banners must appear on first visit. Old order data (>2 years) should be purged to reduce breach impact.
+                </div>
+
+                <div class="card-section">
+                    <h4>Why It Matters</h4>
+                    <p>Non-compliance results in fines up to 4% of annual revenue for GDPR, legal action, and potential business license loss.</p>
+                </div>
+
+                <div class="card-section">
+                    <h4>Testing Methods</h4>
+                    <ul>
+                        <li>Conduct Data Protection Impact Assessments (DPIA)</li>
+                        <li>Verify user data deletion requests functionality</li>
+                        <li>Check Cookie Consent banner appears on first site visit</li>
+                        <li>Run automated scripts verifying data older than policy limit is purged</li>
+                        <li>Inspect database to ensure names/emails aren't stored in plain text</li>
+                    </ul>
+                </div>
+
+                <div class="tags-container">
+                    <span class="tag">GDPR Compliance</span>
+                    <span class="tag">Cookiebot</span>
+                    <span class="tag">AES Encryption</span>
+                    <span class="tag">OneTrust</span>
+                </div>
+
+                <div class="risk-badge">⚠ Risk: Up to 4% annual revenue fines, lawsuits, customer identity theft</div>
+            </div>
+
+            <!-- Card 11: Deployment Strategy -->
+            <div class="card">
+                <div class="card-number">11</div>
+                <h3>Deployment Strategy</h3>
+                
+                <div class="card-section">
+                    <h4>Definition</h4>
+                    <p>Deployment strategy defines how code moves from developer computers to live N-Cafe servers. Strategies include blue-green deployments, canary releases, and rollback mechanisms to minimize risk.</p>
+                </div>
+
+                <div class="ncafe-example">
+                    <strong>N-Cafe Context:</strong> Blue-Green allows instant rollback if new updates have major bugs. Rolling deployments keep N-Cafe online during updates. Canary releases test "new menu" features on 5% of customers first to limit bug impact.
+                </div>
+
+                <div class="card-section">
+                    <h4>Why It Matters</h4>
+                    <p>Poor deployment strategies cause production outages, data loss, and extended downtime. Zero-downtime deployments are critical for modern applications.</p>
+                </div>
+
+                <div class="card-section">
+                    <h4>Testing Methods</h4>
+                    <ul>
+                        <li>Push updates to "Blue" environment, verify, then switch Load Balancer</li>
+                        <li>Monitor system during rolling updates for service drops</li>
+                        <li>Route specific traffic segments to new versions and monitor error rates</li>
+                        <li>Perform "Fire Drills" intentionally rolling back deployments to measure speed</li>
+                        <li>Run continuous "ping" tests during deployments to ensure zero failed requests</li>
+                    </ul>
+                </div>
+
+                <div class="tags-container">
+                    <span class="tag">Kubernetes</span>
+                    <span class="tag">AWS Route 53</span>
+                    <span class="tag">Docker Swarm</span>
+                    <span class="tag">LaunchDarkly</span>
+                    <span class="tag">Jenkins</span>
+                </div>
+
+                <div class="risk-badge">⚠ Risk: Production outages, lost orders during updates, panic during failures</div>
+            </div>
+        </div>
+    </section>
+
+    <section id="checklist">
+        <div class="section-header">
+            <h2>Production Readiness Checklist</h2>
+            <p>Final verification before N-Cafe goes live</p>
+        </div>
+
+        <div class="checklist-section">
+            <h3>✓ N-Cafe Pre-Launch Checklist</h3>
+
+            <table class="checklist-table">
+                <thead>
+                    <tr>
+                        <th>Category</th>
+                        <th>Item</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td><strong>Performance</strong></td>
+                        <td>Page Load < 2s & API Latency < 200ms</td>
+                        <td><input type="checkbox" class="status-checkbox" id="check1"></td>
+                    </tr>
+                    <tr>
+                        <td><strong>Performance</strong></td>
+                        <td>Database queries optimized with proper indexes</td>
+                        <td><input type="checkbox" class="status-checkbox" id="check2"></td>
+                    </tr>
+                    <tr>
+                        <td><strong>Performance</strong></td>
+                        <td>Caching implemented (Redis for data, CDN for images)</td>
+                        <td><input type="checkbox" class="status-checkbox" id="check3"></td>
+                    </tr>
+                    <tr>
+                        <td><strong>Performance</strong></td>
+                        <td>Load testing passed for expected traffic + 50% buffer</td>
+                        <td><input type="checkbox" class="status-checkbox" id="check4"></td>
+                    </tr>
+                    <tr>
+                        <td><strong>Scalability</strong></td>
+                        <td>Auto-scaling groups configured and tested</td>
+                        <td><input type="checkbox" class="status-checkbox" id="check5"></td>
+                    </tr>
+                    <tr>
+                        <td><strong>Scalability</strong></td>
+                        <td>Flash crowd test passed (0 to 5,000 users in seconds)</td>
+                        <td><input type="checkbox" class="status-checkbox" id="check6"></td>
+                    </tr>
+                    <tr>
+                        <td><strong>Scalability</strong></td>
+                        <td>Database concurrency handling tested (no race conditions)</td>
+                        <td><input type="checkbox" class="status-checkbox" id="check7"></td>
+                    </tr>
+                    <tr>
+                        <td><strong>Security</strong></td>
+                        <td>SSL active, all URLs redirect to HTTPS</td>
+                        <td><input type="checkbox" class="status-checkbox" id="check8"></td>
+                    </tr>
+                    <tr>
+                        <td><strong>Security</strong></td>
+                        <td>OWASP Top 10 vulnerabilities addressed</td>
+                        <td><input type="checkbox" class="status-checkbox" id="check9"></td>
+                    </tr>
+                    <tr>
+                        <td><strong>Security</strong></td>
+                        <td>SQLi/XSS/CSRF tests passed with input sanitization</td>
+                        <td><input type="checkbox" class="status-checkbox" id="check10"></td>
+                    </tr>
+                    <tr>
+                        <td><strong>Security</strong></td>
+                        <td>Role-Based Access Control tested (admin/staff/customer)</td>
+                        <td><input type="checkbox" class="status-checkbox" id="check11"></td>
+                    </tr>
+                    <tr>
+                        <td><strong>Security</strong></td>
+                        <td>Passwords hashed with Argon2 or BCrypt + unique salts</td>
+                        <td><input type="checkbox" class="status-checkbox" id="check12"></td>
+                    </tr>
+                    <tr>
+                        <td><strong>Security</strong></td>
+                        <td>Dependency vulnerability scan completed (Snyk/Dependabot)</td>
+                        <td><input type="checkbox" class="status-checkbox" id="check13"></td>
+                    </tr>
+                    <tr>
+                        <td><strong>Reliability</strong></td>
+                        <td>Uptime monitoring active (99.9% target = ~9hrs/year downtime)</td>
+                        <td><input type="checkbox" class="status-checkbox" id="check14"></td>
+                    </tr>
+                    <tr>
+                        <td><strong>Reliability</strong></td>
+                        <td>Load balancer configured with health checks</td>
+                        <td><input type="checkbox" class="status-checkbox" id="check15"></td>
+                    </tr>
+                    <tr>
+                        <td><strong>Reliability</strong></td>
+                        <td>Chaos engineering tested (database/server shutdown scenarios)</td>
+                        <td><input type="checkbox" class="status-checkbox" id="check16"></td>
+                    </tr>
+                    <tr>
+                        <td><strong>Reliability</strong></td>
+                        <td>Failover mechanisms tested with TTR measurements</td>
+                        <td><input type="checkbox" class="status-checkbox" id="check17"></td>
+                    </tr>
+                    <tr>
+                        <td><strong>Backup</strong></td>
+                        <td>Offsite backups configured (hourly frequency)</td>
+                        <td><input type="checkbox" class="status-checkbox" id="check18"></td>
+                    </tr>
+                    <tr>
+                        <td><strong>Backup</strong></td>
+                        <td>RPO < 1 hour, RTO < 4 hours targets defined</td>
+                        <td><input type="checkbox" class="status-checkbox" id="check19"></td>
+                    </tr>
+                    <tr>
+                        <td><strong>Backup</strong></td>
+                        <td>Restore test completed successfully to staging environment</td>
+                        <td><input type="checkbox" class="status-checkbox" id="check20"></td>
+                    </tr>
+                    <tr>
+                        <td><strong>Usability</strong></td>
+                        <td>Mobile responsive (tested on iOS Safari & Android Chrome)</td>
+                        <td><input type="checkbox" class="status-checkbox" id="check21"></td>
+                    </tr>
+                    <tr>
+                        <td><strong>Usability</strong></td>
+                        <td>Cross-browser testing passed (Chrome, Firefox, Safari, Edge)</td>
+                        <td><input type="checkbox" class="status-checkbox" id="check22"></td>
+                    </tr>
+                    <tr>
+                        <td><strong>Usability</strong></td>
+                        <td>WCAG 2.1 compliance achieved (screen reader tested)</td>
+                        <td><input type="checkbox" class="status-checkbox" id="check23"></td>
+                    </tr>
+                    <tr>
+                        <td><strong>Usability</strong></td>
+                        <td>Clear error messages (no stack traces shown to users)</td>
+                        <td><input type="checkbox" class="status-checkbox" id="check24"></td>
+                    </tr>
+                    <tr>
+                        <td><strong>Maintainability</strong></td>
+                        <td>Clean code audit & CI/CD pipeline green</td>
+                        <td><input type="checkbox" class="status-checkbox" id="check25"></td>
+                    </tr>
+                    <tr>
+                        <td><strong>Maintainability</strong></td>
+                        <td>Code coverage > 80% with automated test suites</td>
+                        <td><input type="checkbox" class="status-checkbox" id="check26"></td>
+                    </tr>
+                    <tr>
+                        <td><strong>Maintainability</strong></td>
+                        <td>Documentation complete (README, API docs, architecture diagrams)</td>
+                        <td><input type="checkbox" class="status-checkbox" id="check27"></td>
+                    </tr>
+                    <tr>
+                        <td><strong>Observability</strong></td>
+                        <td>Application logging active for all major actions</td>
+                        <td><input type="checkbox" class="status-checkbox" id="check28"></td>
+                    </tr>
+                    <tr>
+                        <td><strong>Observability</strong></td>
+                        <td>Error tracking system integrated (Sentry/Rollbar)</td>
+                        <td><input type="checkbox" class="status-checkbox" id="check29"></td>
+                    </tr>
+                    <tr>
+                        <td><strong>Observability</strong></td>
+                        <td>Performance dashboards created with alerting</td>
+                        <td><input type="checkbox" class="status-checkbox" id="check30"></td>
+                    </tr>
+                    <tr>
+                        <td><strong>Observability</strong></td>
+                        <td>On-call rotation established with PagerDuty/Opsgenie</td>
+                        <td><input type="checkbox" class="status-checkbox" id="check31"></td>
+                    </tr>
+                    <tr>
+                        <td><strong>Data Integrity</strong></td>
+                        <td>ACID transactions verified (no partial order saves)</td>
+                        <td><input type="checkbox" class="status-checkbox" id="check32"></td>
+                    </tr>
+                    <tr>
+                        <td><strong>Data Integrity</strong></td>
+                        <td>Concurrency control tested (no double-booking scenarios)</td>
+                        <td><input type="checkbox" class="status-checkbox" id="check33"></td>
+                    </tr>
+                    <tr>
+                        <td><strong>Data Integrity</strong></td>
+                        <td>Database constraints enforced (NOT NULL, UNIQUE, FOREIGN KEY)</td>
+                        <td><input type="checkbox" class="status-checkbox" id="check34"></td>
+                    </tr>
+                    <tr>
+                        <td><strong>Data Integrity</strong></td>
+                        <td>Input validation and idempotent APIs verified</td>
+                        <td><input type="checkbox" class="status-checkbox" id="check35"></td>
+                    </tr>
+                    <tr>
+                        <td><strong>Compliance</strong></td>
+                        <td>GDPR/Privacy policy and encryption active</td>
+                        <td><input type="checkbox" class="status-checkbox" id="check36"></td>
+                    </tr>
+                    <tr>
+                        <td><strong>Compliance</strong></td>
+                        <td>Cookie consent banner implemented and tested</td>
+                        <td><input type="checkbox" class="status-checkbox" id="check37"></td>
+                    </tr>
+                    <tr>
+                        <td><strong>Compliance</strong></td>
+                        <td>Data retention policy enforced (2-year auto-purge)</td>
+                        <td><input type="checkbox" class="status-checkbox" id="check38"></td>
+                    </tr>
+                    <tr>
+                        <td><strong>Compliance</strong></td>
+                        <td>Personal data encrypted at rest (AES encryption verified)</td>
+                        <td><input type="checkbox" class="status-checkbox" id="check39"></td>
+                    </tr>
+                    <tr>
+                        <td><strong>Deployment</strong></td>
+                        <td>Rollback strategy documented and tested (Fire Drill completed)</td>
+                        <td><input type="checkbox" class="status-checkbox" id="check40"></td>
+                    </tr>
+                    <tr>
+                        <td><strong>Deployment</strong></td>
+                        <td>Blue-Green or Canary deployment strategy implemented</td>
+                        <td><input type="checkbox" class="status-checkbox" id="check41"></td>
+                    </tr>
+                    <tr>
+                        <td><strong>Deployment</strong></td>
+                        <td>Zero-downtime deployment verified (continuous ping test passed)</td>
+                        <td><input type="checkbox" class="status-checkbox" id="check42"></td>
+                    </tr>
+                    <tr>
+                        <td><strong>Deployment</strong></td>
+                        <td>Database migration scripts reviewed and tested</td>
+                        <td><input type="checkbox" class="status-checkbox" id="check43"></td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </section>
+
+    <footer>
+        <p><strong>N-Cafe Web Application Production Readiness Report</strong></p>
+        <p style="margin-top: 0.5rem; font-size: 0.8rem;">Comprehensive Non-Functional Requirements Analysis for Food Ordering Platform Deployment</p>
+        <p style="margin-top: 1rem; font-size: 0.85rem; color: var(--accent);">
+            Application Context: Main App (Customer Ordering) • Staff.html (Order Management) • Admin.html (Administration)
+        </p>
+    </footer>
+
+    <script>
+        // Smooth scrolling for navigation
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function (e) {
+                e.preventDefault();
+                const target = document.querySelector(this.getAttribute('href'));
+                if (target) {
+                    target.scrollIntoView({
+                        behavior: 'smooth',
+                        block: 'start'
+                    });
+                }
+            });
+        });
+
+        // Add intersection observer for card animations
+        const cards = document.querySelectorAll('.card');
+        const observerOptions = {
+            threshold: 0.1,
+            rootMargin: '0px 0px -100px 0px'
+        };
+
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach((entry, index) => {
+                if (entry.isIntersecting) {
+                    entry.target.style.animation = `fadeInUp 0.6s ease-out ${index * 0.1}s forwards`;
+                    entry.target.style.opacity = '0';
+                    setTimeout(() => {
+                        entry.target.style.opacity = '1';
+                    }, index * 100);
+                }
+            });
+        }, observerOptions);
+
+        cards.forEach(card => observer.observe(card));
+
+        // Checklist persistence
+        const checkboxes = document.querySelectorAll('.status-checkbox');
+        
+        // Load saved state
+        checkboxes.forEach(checkbox => {
+            const saved = localStorage.getItem(checkbox.id);
+            if (saved === 'true') {
+                checkbox.checked = true;
+            }
+        });
+
+        // Save on change
+        checkboxes.forEach(checkbox => {
+            checkbox.addEventListener('change', () => {
+                localStorage.setItem(checkbox.id, checkbox.checked);
+            });
+        });
+
+        // Progress tracking
+        function updateProgress() {
+            const total = checkboxes.length;
+            const checked = Array.from(checkboxes).filter(cb => cb.checked).length;
+            const percentage = Math.round((checked / total) * 100);
+            console.log(`N-Cafe Production Readiness: ${percentage}% Complete (${checked}/${total})`);
+        }
+
+        checkboxes.forEach(checkbox => {
+            checkbox.addEventListener('change', updateProgress);
+        });
+    </script>
+</body>
+</html>
